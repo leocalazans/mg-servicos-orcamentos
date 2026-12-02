@@ -1,7 +1,7 @@
 import { useMemo, useState } from 'react'
 import { Calculator } from 'lucide-react'
 import { Modal } from './Modal'
-import { SERVICE_DEFS, calculateServices, type ServiceKey } from '../lib/services'
+import { SERVICE_DEFS, calculateServices, type ServiceCalcResult, type ServiceKey } from '../lib/services'
 import { brl } from '../lib/format'
 
 const EMPTY_M2 = (): Record<ServiceKey, number> => ({
@@ -17,7 +17,15 @@ const EMPTY_M2 = (): Record<ServiceKey, number> => ({
   textura: 0,
 })
 
-export function ServicesCalculator({ open, onClose }: { open: boolean; onClose: () => void }) {
+export function ServicesCalculator({
+  open,
+  onClose,
+  onApply,
+}: {
+  open: boolean
+  onClose: () => void
+  onApply: (calc: ServiceCalcResult) => void
+}) {
   const [city, setCity] = useState('São Paulo')
   const [m2, setM2] = useState<Record<ServiceKey, number>>(EMPTY_M2)
   const [height, setHeight] = useState(false)
@@ -53,10 +61,19 @@ export function ServicesCalculator({ open, onClose }: { open: boolean; onClose: 
           <p className="text-[11px] leading-relaxed text-muted">
             Preços base com ajuste regional por cidade.
           </p>
-          <button type="button" className="btn btn-primary h-11" onClick={onClose}>
-            <Calculator size={15} />
-            Fechar
-          </button>
+          <div className="flex items-center gap-2">
+            <button type="button" className="btn btn-outline h-11 px-3" onClick={onClose}>
+              Fechar
+            </button>
+            <button
+              type="button"
+              className="btn btn-primary h-11 px-3"
+              onClick={() => onApply(result)}
+            >
+              <Calculator size={15} />
+              Aplicar no orçamento
+            </button>
+          </div>
         </div>
       }
     >

@@ -413,7 +413,20 @@ export default function App() {
         onApply={handleApplyTemplate}
       />
 
-      <ServicesCalculator open={servicesOpen} onClose={() => setServicesOpen(false)} />
+      <ServicesCalculator
+        open={servicesOpen}
+        onClose={() => setServicesOpen(false)}
+        onApply={(calc) => {
+          if (!activeQuote) return
+          const value = Math.round((calc.servicesSubtotal + calc.margin) * 100) / 100
+          updateQuote({
+            labor: value,
+            materialsMode: calc.margin > 0 ? 'inclusos' : activeQuote.materialsMode,
+            materialsValue: calc.margin > 0 ? 0 : activeQuote.materialsValue,
+          })
+          notify('Valores aplicados ao orçamento')
+        }}
+      />
 
       <SettingsModal
         open={settingsOpen}
