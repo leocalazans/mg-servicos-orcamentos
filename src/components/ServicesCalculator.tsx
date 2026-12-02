@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react'
+import { useEffect, useMemo, useState } from 'react'
 import { Calculator } from 'lucide-react'
 import { Modal } from './Modal'
 import { SERVICE_DEFS, calculateServices, type ServiceCalcResult, type ServiceKey } from '../lib/services'
@@ -17,6 +17,36 @@ const EMPTY_M2 = (): Record<ServiceKey, number> => ({
   textura: 0,
 })
 
+const DRAFT_KEY = 'mg-servicos.calculadora.v1'
+
+const loadDraft = (): {
+  city: string
+  m2: Record<ServiceKey, number>
+  height: boolean
+  materialsOnUs: boolean
+} => {
+  try {
+    const raw = window.localStorage.getItem(DRAFT_KEY)
+    if (!raw) {
+      return { city: 'São Paulo', m2: EMPTY_M2(), height: false, materialsOnUs: false }
+    }
+    const parsed = JSON.parse(raw) as Partial<{
+      city: string
+      m2: Record<ServiceKey, number>
+      height: boolean
+      materialsOnUs: boolean
+    }>
+    return {
+      city: parsed.city || 'São Paulo',
+      m2: { ...EMPTY_M2(), ...(parsed.m2 ?? {}) },
+      height: !!parsed.height,
+      materialsOnUs: !!parsed.materialsOnUs,
+    }
+  } catch {
+    return { city: 'São Paulo', m2: EMPTY_M2(), height: false, materialsOnUs: false }
+  }
+}
+
 export function ServicesCalculator({
   open,
   onClose,
@@ -26,10 +56,18 @@ export function ServicesCalculator({
   onClose: () => void
   onApply: (calc: ServiceCalcResult) => void
 }) {
-  const [city, setCity] = useState('São Paulo')
-  const [m2, setM2] = useState<Record<ServiceKey, number>>(EMPTY_M2)
-  const [height, setHeight] = useState(false)
-  const [materialsOnUs, setMaterialsOnUs] = useState(false)
+  const [initial] = useState(loadDraft)
+  const [city, setCity] = useState(initial.city)
+  const [m2, setM2] = useState<Record<ServiceKey, number>>(initial.m2)
+  const [height, setHeight] = useState(initial.height)
+  const [materialsOnUs, setMaterialsOnUs] = useState(initial.materialsOnUs)
+
+  useEffect(() => {
+    window.localStorage.setItem(
+      DRAFT_KEY,
+      JSON.stringify({ city, m2, height, materialsOnUs }),
+    )
+  }, [city, m2, height, materialsOnUs])
 
   const result = useMemo(
     () =>
