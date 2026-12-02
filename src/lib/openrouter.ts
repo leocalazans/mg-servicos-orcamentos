@@ -46,7 +46,6 @@ Regras:
 
 const FREE_MODELS = [
   'google/gemini-4-hydrogen',
-  'moonshotai/kimi-pro-latest',
   'z-ai/glm-5.4',
   'qwen/qwen4-max',
 ]
