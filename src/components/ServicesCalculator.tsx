@@ -1,8 +1,11 @@
 import { useEffect, useMemo, useState } from 'react'
 import { Calculator } from 'lucide-react'
 import { Modal } from './Modal'
-import { SERVICE_DEFS, calculateServices, type ServiceCalcResult, type ServiceKey } from '../lib/services'
+import { getCityByName, SERVICE_DEFS, calculateServices, type ServiceCalcResult, type ServiceKey } from '../lib/services'
+import { salvarCalculadoraServico, type CalculadoraServicoRow } from '../lib/supabase'
 import { brl } from '../lib/format'
+
+const DRAFT_KEY = 'mg-servicos.calculadora.v1'
 
 const EMPTY_M2 = (): Record<ServiceKey, number> => ({
   porcelanato: 0,
@@ -16,8 +19,6 @@ const EMPTY_M2 = (): Record<ServiceKey, number> => ({
   baldrame_alvenaria: 0,
   textura: 0,
 })
-
-const DRAFT_KEY = 'mg-servicos.calculadora.v1'
 
 const loadDraft = (): {
   city: string
@@ -62,13 +63,6 @@ export function ServicesCalculator({
   const [height, setHeight] = useState(initial.height)
   const [materialsOnUs, setMaterialsOnUs] = useState(initial.materialsOnUs)
 
-  useEffect(() => {
-    window.localStorage.setItem(
-      DRAFT_KEY,
-      JSON.stringify({ city, m2, height, materialsOnUs }),
-    )
-  }, [city, m2, height, materialsOnUs])
-
   const result = useMemo(
     () =>
       calculateServices(
@@ -82,6 +76,35 @@ export function ServicesCalculator({
       ),
     [city, m2, height, materialsOnUs],
   )
+
+  useEffect(() => {
+    const hasValues = SERVICE_DEFS.some((def) => (m2[def.key] ?? 0) > 0) || height || materialsOnUs
+    if (!hasValues) return
+
+    const cityInfo = getCityByName(city)
+    const payload: CalculadoraServicoRow = {
+      city,
+      state: cityInfo.state,
+      region: cityInfo.region,
+      porcelanato_m2: m2.porcelanato ?? 0,
+      conjunto_m2: m2.conjunto ?? 0,
+      reboco_m2: m2.reboco ?? 0,
+      reboco_remocao_m2: m2.reboco_remocao ?? 0,
+      pintura_m2: m2.pintura ?? 0,
+      massa_corrida_m2: m2.massa_corrida ?? 0,
+      forra_drywall_m2: m2.forra_drywall ?? 0,
+      laje_m2: m2.laje ?? 0,
+      baldrame_alvenaria_m2: m2.baldrame_alvenaria ?? 0,
+      textura_m2: m2.textura ?? 0,
+      height,
+      materials_on_us: materialsOnUs,
+      services_subtotal: result.servicesSubtotal,
+      margin: result.margin,
+      total: result.total,
+    }
+
+    void salvarCalculadoraServico(payload)
+  }, [city, m2, height, materialsOnUs, result])
 
   const updateM2 = (key: ServiceKey, value: number) => {
     setM2((current) => ({ ...current, [key]: Number.isFinite(value) ? value : 0 }))
