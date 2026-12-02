@@ -7,6 +7,7 @@ import {
   Loader2,
   Menu,
   Printer,
+  Share2,
   Sparkles,
   Trash2,
   Check,
@@ -31,6 +32,7 @@ interface TopBarProps {
   onDelete: () => void
   onOpenServices: () => void
   onOpenAi: () => void
+  onShare: () => void
 }
 
 export function TopBar({
@@ -47,6 +49,7 @@ export function TopBar({
   onDelete,
   onOpenServices,
   onOpenAi,
+  onShare,
 }: TopBarProps) {
   const [menuOpen, setMenuOpen] = useState(false)
   const menuRef = useRef<HTMLDivElement>(null)
@@ -237,6 +240,17 @@ export function TopBar({
             </div>
           )}
         </div>
+
+        <button
+          type="button"
+          onClick={onShare}
+          disabled={busy}
+          className="icon-btn"
+          title="Compartilhar orçamento"
+          aria-label="Compartilhar orçamento"
+        >
+          {busy ? <Loader2 size={17} className="animate-spin" /> : <Share2 size={17} />}
+        </button>
 
         <button
           type="button"

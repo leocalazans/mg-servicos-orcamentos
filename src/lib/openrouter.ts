@@ -44,6 +44,48 @@ Regras:
 - Se faltar informação, use strings vazias ou valores coerentes, mas nunca retorne campos ausentes.
 - Siga sempre a estrutura e o tom comerciais usados pelo sistema (orçamentos de construção para MG Serviços Gerais).`
 
+const FREE_MODELS = [
+  'google/gemini-4-hydrogen',
+  'moonshotai/kimi-pro-latest',
+  'z-ai/glm-5.4',
+  'qwen/qwen4-max',
+]
+
+async function createCompletion(
+  model: string,
+  apiKey: string,
+  messages: Array<{ role: string; content: string }>,
+): Promise<AiQuoteData> {
+  const response = await fetch('https://openrouter.ai/api/v1/chat/completions', {
+    method: 'POST',
+    headers: {
+      'Content-Type': 'application/json',
+      Authorization: `Bearer ${apiKey}`,
+      'HTTP-Referer': window.location.origin,
+      'X-Title': 'MG Orçamentos',
+    },
+    body: JSON.stringify({
+      model,
+      temperature: 0.2,
+      messages,
+    }),
+  })
+
+  if (!response.ok) {
+    throw new Error(`OpenRouter respondeu ${response.status} para o modelo ${model}`)
+  }
+
+  const data = await response.json()
+  const content = data?.choices?.[0]?.message?.content
+  if (!content) throw new Error(`Resposta vazia da IA para o modelo ${model}`)
+
+  const text = typeof content === 'string' ? content : JSON.stringify(content)
+  const start = text.indexOf('{')
+  const end = text.lastIndexOf('}')
+  const jsonText = text.slice(start, end + 1)
+  return JSON.parse(jsonText) as AiQuoteData
+}
+
 function buildContextText(context?: AiQuoteData): string {
   if (!context) return ''
   const lines: string[] = []
@@ -68,42 +110,26 @@ function buildContextText(context?: AiQuoteData): string {
 
 export async function gerarOrcamentoComIa(prompt: string, context?: AiQuoteData): Promise<AiQuoteData> {
   const apiKey = import.meta.env.OPENROUTER_API_KEY ?? ''
-  const model = import.meta.env.OPENROUTER_MODEL ?? 'openai/gpt-4o-mini'
+  const configured = import.meta.env.OPENROUTER_MODEL?.trim()
+  const models = configured
+    ? [configured, ...FREE_MODELS.filter((model) => model !== configured)]
+    : [...FREE_MODELS]
 
-  const contextText = buildContextText(context)
-
-  const response = await fetch('https://openrouter.ai/api/v1/chat/completions', {
-    method: 'POST',
-    headers: {
-      'Content-Type': 'application/json',
-      Authorization: `Bearer ${apiKey}`,
-      'HTTP-Referer': window.location.origin,
-      'X-Title': 'MG Orçamentos',
-    },
-    body: JSON.stringify({
-      model,
-      temperature: 0.2,
-      messages: [
-        { role: 'system', content: SYSTEM_PROMPT },
-        {
-          role: 'user',
-          content: [contextText, prompt].filter(Boolean).join('\n\n'),
-        },
-      ],
-    }),
-  })
-
-  if (!response.ok) {
-    throw new Error(`OpenRouter respondeu ${response.status}`)
+  let lastError: Error = new Error('Nenhum modelo de IA configurado')
+  for (const model of models) {
+    try {
+      const data = await createCompletion(
+        model,
+        apiKey,
+        [
+          { role: 'system', content: SYSTEM_PROMPT },
+          { role: 'user', content: [buildContextText(context), prompt].filter(Boolean).join('\n\n') },
+        ],
+      )
+      return data
+    } catch (error) {
+      lastError = error instanceof Error ? error : new Error(String(error))
+    }
   }
-
-  const data = await response.json()
-  const content = data?.choices?.[0]?.message?.content
-  if (!content) throw new Error('Resposta vazia da IA')
-
-  const text = typeof content === 'string' ? content : JSON.stringify(content)
-  const start = text.indexOf('{')
-  const end = text.lastIndexOf('}')
-  const jsonText = text.slice(start, end + 1)
-  return JSON.parse(jsonText) as AiQuoteData
+  throw lastError
 }

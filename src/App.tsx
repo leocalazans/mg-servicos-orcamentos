@@ -248,6 +248,45 @@ export default function App() {
     }
   }, [activeQuote, busy, store.settings, notify])
 
+  const handleSharePdf = useCallback(async () => {
+    if (!activeQuote || busy) return
+    setBusy(true)
+    try {
+      const { buildQuotePdf } = await import('./pdf/QuotePdf')
+      const blob = await buildQuotePdf(activeQuote, store.settings)
+      const file = new File(
+        [blob],
+        `Orcamento_${activeQuote.number}_${sanitizeFileName(activeQuote.client || 'cliente')}.pdf`,
+        { type: 'application/pdf' },
+      )
+      const shareData: ShareData = {
+        files: [file],
+        title: `Orçamento ${activeQuote.number}`,
+        text: `Orçamento ${activeQuote.number} - ${activeQuote.client || 'cliente'}`,
+      }
+      const canShare = typeof navigator !== 'undefined' && navigator.canShare?.(shareData)
+      if (canShare) {
+        await navigator.share(shareData)
+        notify('PDF compartilhado')
+      } else {
+        const text = [
+          `*${store.settings.name || 'MG SERVIÇOS GERAIS'}*`,
+          `Orçamento ${activeQuote.number}`,
+          activeQuote.client.trim() ? `Cliente: ${activeQuote.client.trim()}` : '',
+          activeQuote.serviceType.trim() ? `Serviço: ${activeQuote.serviceType.trim()}` : '',
+          `Valor total: ${brl(quoteTotal(activeQuote))}`,
+        ].filter(Boolean)
+        window.open(`https://wa.me/?text=${encodeURIComponent(text.join('\n'))}`, '_blank')
+        notify('Abrir WhatsApp para compartilhar')
+      }
+    } catch (error) {
+      console.error(error)
+      notify('Não foi possível compartilhar o PDF. Tente novamente.', 'error')
+    } finally {
+      setBusy(false)
+    }
+  }, [activeQuote, busy, store.settings, notify])
+
   const handleCopySummary = useCallback(async () => {
     if (!activeQuote) return
     const lines = [
@@ -332,6 +371,7 @@ export default function App() {
               onDelete={() => setDeleteOpen(true)}
               onOpenServices={() => setServicesOpen(true)}
               onOpenAi={() => setAiOpen(true)}
+              onShare={handleSharePdf}
             />
           ) : (
             <header className="flex h-16 items-center gap-3 border-b border-line px-4">
