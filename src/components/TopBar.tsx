@@ -7,6 +7,7 @@ import {
   Loader2,
   Menu,
   Printer,
+  Sparkles,
   Trash2,
   Check,
   MoreHorizontal,
@@ -29,6 +30,7 @@ interface TopBarProps {
   onCopySummary: () => void
   onDelete: () => void
   onOpenServices: () => void
+  onOpenAi: () => void
 }
 
 export function TopBar({
@@ -44,6 +46,7 @@ export function TopBar({
   onCopySummary,
   onDelete,
   onOpenServices,
+  onOpenAi,
 }: TopBarProps) {
   const [menuOpen, setMenuOpen] = useState(false)
   const menuRef = useRef<HTMLDivElement>(null)
@@ -209,6 +212,16 @@ export function TopBar({
                 className="flex min-h-10 w-full items-center gap-2.5 rounded-lg px-2.5 py-2 text-left text-[12.5px] text-ink transition hover:bg-[#F7F4EC]"
               >
                 <Calculator size={14} className="text-muted" /> Calculadora de serviços
+              </button>
+              <button
+                type="button"
+                onClick={() => {
+                  onOpenAi()
+                  setMenuOpen(false)
+                }}
+                className="flex min-h-10 w-full items-center gap-2.5 rounded-lg px-2.5 py-2 text-left text-[12.5px] text-ink transition hover:bg-[#F7F4EC]"
+              >
+                <Sparkles size={14} className="text-orange" /> Gerar orçamento com IA
               </button>
               <div className="my-1 h-px bg-line-soft" />
               <button

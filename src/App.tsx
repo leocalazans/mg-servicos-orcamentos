@@ -12,10 +12,12 @@ import { PreviewPanel } from './components/PreviewPanel'
 import { SettingsModal } from './components/SettingsModal'
 import { TemplatesModal } from './components/TemplatesModal'
 import { ServicesCalculator } from './components/ServicesCalculator'
+import { AiQuoteModal } from './components/AiQuoteModal'
 import { Modal } from './components/Modal'
 import { Toast, type ToastMessage } from './components/Toast'
 import { Paper } from './components/Paper'
 import logo from './assets/logo_mg.png'
+import type { AiQuoteData } from './lib/openrouter'
 
 export default function App() {
   const [store, setStore] = useState<Store>(() => loadStore())
@@ -24,6 +26,7 @@ export default function App() {
   const [settingsOpen, setSettingsOpen] = useState(false)
   const [templatesOpen, setTemplatesOpen] = useState(false)
   const [servicesOpen, setServicesOpen] = useState(false)
+  const [aiOpen, setAiOpen] = useState(false)
   const [deleteOpen, setDeleteOpen] = useState(false)
   const [mobileView, setMobileView] = useState<'edit' | 'preview'>('edit')
   const [saving, setSaving] = useState(false)
@@ -171,6 +174,36 @@ export default function App() {
     [updateQuote, notify],
   )
 
+  const handleApplyAi = useCallback(
+    (data: AiQuoteData) => {
+      if (!activeQuote) return
+      updateQuote({
+        client: data.client?.trim() || activeQuote.client,
+        serviceType: data.serviceType?.trim() || activeQuote.serviceType,
+        standards: data.standards?.trim() ?? activeQuote.standards,
+        steps: data.steps?.length
+          ? data.steps.map((step) => ({
+              id: uid(),
+              title: step.title?.trim() || 'Etapa',
+              details: step.details?.trim() ?? '',
+            }))
+          : activeQuote.steps,
+        labor: data.labor ?? activeQuote.labor,
+        materialsMode: data.materialsMode ?? activeQuote.materialsMode,
+        materialsValue: data.materialsValue ?? activeQuote.materialsValue,
+        payment: data.payment?.trim() ?? activeQuote.payment,
+        exclusions: data.exclusions?.trim() ?? activeQuote.exclusions,
+        deadline: data.deadline?.trim() ?? activeQuote.deadline,
+        startCondition: data.startCondition?.trim() ?? activeQuote.startCondition,
+        observations: data.observations?.trim() ?? activeQuote.observations,
+        validity: data.validity?.trim() ?? activeQuote.validity,
+      })
+      setAiOpen(false)
+      notify('Orçamento gerado pela IA aplicado')
+    },
+    [activeQuote, updateQuote, notify],
+  )
+
   const handleSaveSettings = useCallback(
     (company: Company) => {
       setStore((current) => ({ ...current, settings: company }))
@@ -298,6 +331,7 @@ export default function App() {
               onCopySummary={() => void handleCopySummary()}
               onDelete={() => setDeleteOpen(true)}
               onOpenServices={() => setServicesOpen(true)}
+              onOpenAi={() => setAiOpen(true)}
             />
           ) : (
             <header className="flex h-16 items-center gap-3 border-b border-line px-4">
@@ -434,6 +468,8 @@ export default function App() {
           notify('Valores e serviços aplicados ao orçamento')
         }}
       />
+
+      <AiQuoteModal open={aiOpen} onClose={() => setAiOpen(false)} onApply={handleApplyAi} />
 
       <SettingsModal
         open={settingsOpen}
