@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import {
+  Calculator,
   ChevronRight,
   Copy,
   Download,
@@ -27,6 +28,7 @@ interface TopBarProps {
   onDuplicate: () => void
   onCopySummary: () => void
   onDelete: () => void
+  onOpenServices: () => void
 }
 
 export function TopBar({
@@ -41,6 +43,7 @@ export function TopBar({
   onDuplicate,
   onCopySummary,
   onDelete,
+  onOpenServices,
 }: TopBarProps) {
   const [menuOpen, setMenuOpen] = useState(false)
   const menuRef = useRef<HTMLDivElement>(null)
@@ -196,6 +199,16 @@ export function TopBar({
                 className="flex min-h-10 w-full items-center gap-2.5 rounded-lg px-2.5 py-2 text-left text-[12.5px] text-ink transition hover:bg-[#F7F4EC] sm:hidden"
               >
                 <Printer size={14} className="text-muted" /> Imprimir orçamento
+              </button>
+              <button
+                type="button"
+                onClick={() => {
+                  onOpenServices()
+                  setMenuOpen(false)
+                }}
+                className="flex min-h-10 w-full items-center gap-2.5 rounded-lg px-2.5 py-2 text-left text-[12.5px] text-ink transition hover:bg-[#F7F4EC]"
+              >
+                <Calculator size={14} className="text-muted" /> Calculadora de serviços
               </button>
               <div className="my-1 h-px bg-line-soft" />
               <button

@@ -11,6 +11,7 @@ import { QuoteEditor } from './components/QuoteEditor'
 import { PreviewPanel } from './components/PreviewPanel'
 import { SettingsModal } from './components/SettingsModal'
 import { TemplatesModal } from './components/TemplatesModal'
+import { ServicesCalculator } from './components/ServicesCalculator'
 import { Modal } from './components/Modal'
 import { Toast, type ToastMessage } from './components/Toast'
 import { Paper } from './components/Paper'
@@ -22,6 +23,7 @@ export default function App() {
   const [sidebarOpen, setSidebarOpen] = useState(false)
   const [settingsOpen, setSettingsOpen] = useState(false)
   const [templatesOpen, setTemplatesOpen] = useState(false)
+  const [servicesOpen, setServicesOpen] = useState(false)
   const [deleteOpen, setDeleteOpen] = useState(false)
   const [mobileView, setMobileView] = useState<'edit' | 'preview'>('edit')
   const [saving, setSaving] = useState(false)
@@ -295,6 +297,7 @@ export default function App() {
               onDuplicate={handleDuplicate}
               onCopySummary={() => void handleCopySummary()}
               onDelete={() => setDeleteOpen(true)}
+              onOpenServices={() => setServicesOpen(true)}
             />
           ) : (
             <header className="flex h-16 items-center gap-3 border-b border-line px-4">
@@ -409,6 +412,8 @@ export default function App() {
         onClose={() => setTemplatesOpen(false)}
         onApply={handleApplyTemplate}
       />
+
+      <ServicesCalculator open={servicesOpen} onClose={() => setServicesOpen(false)} />
 
       <SettingsModal
         open={settingsOpen}

@@ -143,7 +143,7 @@ export const TEMPLATES: QuoteTemplate[] = [
   {
     id: 'reforma',
     name: 'Reforma e alvenaria',
-    summary: 'Demolição, paredes, instalações e revestimentos.',
+    summary: 'Demolição, paredes, instalações, laje, reboco e revestimentos.',
     icon: 'hammer',
     serviceType: 'Reforma e alvenaria',
     standards: '',
@@ -151,25 +151,25 @@ export const TEMPLATES: QuoteTemplate[] = [
       {
         title: 'Demolição e preparação',
         details: [
-          'Remoção de revestimentos e elementos previstos',
-          'Regularização de base e alvenaria',
-          'Organização e retirada do entulho gerado',
+          'Remoção de revestimentos e entulho',
+          'Remoção de reboco com regularização de base',
+          'Demolição de paredes ou estruturas previstas',
         ].join('\n'),
       },
       {
-        title: 'Alvenaria e instalações',
+        title: 'Alvenaria e infraestrutura',
         details: [
-          'Execução de paredes e ajustes de vãos',
-          'Pontos elétricos e hidráulicos previstos',
-          'Impermeabilização de áreas molhadas',
+          'Execução de alvenaria e mureta',
+          'Laje e impermeabilização de áreas molhadas',
+          'Tratamento de trincas e regularização',
         ].join('\n'),
       },
       {
         title: 'Revestimentos e acabamento',
         details: [
           'Assentamento de pisos e revestimentos',
-          'Rejunte, rodapés e acabamentos',
-          'Limpeza final da área reformada',
+          'Reboco, rodapés e acabamentos',
+          'Pintura, textura e acabamento final',
         ].join('\n'),
       },
     ],
@@ -181,6 +181,47 @@ export const TEMPLATES: QuoteTemplate[] = [
     ],
     materialsMode: 'cliente',
     deadline: '20 a 40 dias',
+  },
+  {
+    id: 'alvenaria',
+    name: 'Alvenaria e construção civil',
+    summary: 'Laje, alvenaria, reboco, impermeabilização e tratamento de trincas.',
+    icon: 'hammer',
+    serviceType: 'Alvenaria e construção civil',
+    standards: '',
+    steps: [
+      {
+        title: 'Laje e fundação',
+        details: [
+          'Execução da laje e infraestrutura',
+          'Regularização e planejamento do canteiro',
+          'Controle de qualidade e testes',
+        ].join('\n'),
+      },
+      {
+        title: 'Alvenaria de paredes',
+        details: [
+          'Execução de paredes e alvenaria',
+          'Instalações elétricas e hidráulicas previstas',
+          'Impermeabilização e vedação',
+        ].join('\n'),
+      },
+      {
+        title: 'Reboco e acabamento',
+        details: [
+          'Aplicação de reboco e acabamento',
+          'Tratamento de trincas e regularização',
+          'Textura, pintura e limpeza final',
+        ].join('\n'),
+      },
+    ],
+    exclusions: [
+      'Materiais de construção e acabamento',
+      'Projeto estrutural e legalizações',
+      'Esquadrias, marcenaria e instalações especiais',
+    ],
+    materialsMode: 'cliente',
+    deadline: '30 a 60 dias',
   },
   {
     id: 'gerais',
