@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import { Check, Loader2, Sparkles } from 'lucide-react'
+import { Check, Loader2, Share2, Sparkles } from 'lucide-react'
 import { Modal } from './Modal'
 import { brl, MATERIALS_LABEL } from '../lib/format'
 import { gerarOrcamentoComIa, type AiQuoteData } from '../lib/openrouter'
@@ -8,10 +8,11 @@ interface AiQuoteModalProps {
   open: boolean
   onClose: () => void
   onApply: (data: AiQuoteData) => void
+  onSharePdf?: (data: AiQuoteData) => void | Promise<void>
   context?: AiQuoteData
 }
 
-export function AiQuoteModal({ open, onClose, onApply, context }: AiQuoteModalProps) {
+export function AiQuoteModal({ open, onClose, onApply, onSharePdf, context }: AiQuoteModalProps) {
   const [prompt, setPrompt] = useState('')
   const [result, setResult] = useState<AiQuoteData | null>(null)
   const [generating, setGenerating] = useState(false)
@@ -66,10 +67,20 @@ export function AiQuoteModal({ open, onClose, onApply, context }: AiQuoteModalPr
               Fechar
             </button>
             {result ? (
-              <button type="button" className="btn btn-primary h-11 px-3" onClick={handleApply}>
-                <Check size={15} />
-                Aplicar no orçamento
-              </button>
+              <>
+                <button
+                  type="button"
+                  className="btn btn-outline h-11 px-3"
+                  onClick={() => onSharePdf?.(result)}
+                >
+                  <Share2 size={15} />
+                  Compartilhar PDF
+                </button>
+                <button type="button" className="btn btn-primary h-11 px-3" onClick={handleApply}>
+                  <Check size={15} />
+                  Aplicar no orçamento
+                </button>
+              </>
             ) : (
               <button
                 type="button"

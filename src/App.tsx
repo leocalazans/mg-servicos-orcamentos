@@ -248,44 +248,81 @@ export default function App() {
     }
   }, [activeQuote, busy, store.settings, notify])
 
+  const generateAndSharePdf = useCallback(
+    async (quote: Quote) => {
+      setBusy(true)
+      try {
+        const { buildQuotePdf } = await import('./pdf/QuotePdf')
+        const blob = await buildQuotePdf(quote, store.settings)
+        const file = new File(
+          [blob],
+          `Orcamento_${quote.number}_${sanitizeFileName(quote.client || 'cliente')}.pdf`,
+          { type: 'application/pdf' },
+        )
+        const shareData: ShareData = {
+          files: [file],
+          title: `Orçamento ${quote.number}`,
+          text: `Orçamento ${quote.number} - ${quote.client || 'cliente'}`,
+        }
+        const canShare = typeof navigator !== 'undefined' && navigator.canShare?.(shareData)
+        if (canShare) {
+          await navigator.share(shareData)
+          notify('PDF compartilhado')
+        } else {
+          const text = [
+            `*${store.settings.name || 'MG SERVIÇOS GERAIS'}*`,
+            `Orçamento ${quote.number}`,
+            quote.client.trim() ? `Cliente: ${quote.client.trim()}` : '',
+            quote.serviceType.trim() ? `Serviço: ${quote.serviceType.trim()}` : '',
+            `Valor total: ${brl(quoteTotal(quote))}`,
+          ].filter(Boolean)
+          window.open(`https://wa.me/?text=${encodeURIComponent(text.join('\n'))}`, '_blank')
+          notify('Abrir WhatsApp para compartilhar')
+        }
+      } catch (error) {
+        console.error(error)
+        notify('Não foi possível compartilhar o PDF. Tente novamente.', 'error')
+      } finally {
+        setBusy(false)
+      }
+    },
+    [store.settings, notify],
+  )
+
   const handleSharePdf = useCallback(async () => {
     if (!activeQuote || busy) return
-    setBusy(true)
-    try {
-      const { buildQuotePdf } = await import('./pdf/QuotePdf')
-      const blob = await buildQuotePdf(activeQuote, store.settings)
-      const file = new File(
-        [blob],
-        `Orcamento_${activeQuote.number}_${sanitizeFileName(activeQuote.client || 'cliente')}.pdf`,
-        { type: 'application/pdf' },
-      )
-      const shareData: ShareData = {
-        files: [file],
-        title: `Orçamento ${activeQuote.number}`,
-        text: `Orçamento ${activeQuote.number} - ${activeQuote.client || 'cliente'}`,
+    await generateAndSharePdf(activeQuote)
+  }, [activeQuote, busy, generateAndSharePdf])
+
+  const handleShareAiPdf = useCallback(
+    async (data: AiQuoteData) => {
+      if (!activeQuote) return
+      const patched: Quote = {
+        ...activeQuote,
+        client: data.client?.trim() || activeQuote.client,
+        serviceType: data.serviceType?.trim() || activeQuote.serviceType,
+        standards: data.standards?.trim() ?? activeQuote.standards,
+        steps: data.steps?.length
+          ? data.steps.map((step) => ({
+              id: uid(),
+              title: step.title?.trim() || 'Etapa',
+              details: step.details?.trim() || '',
+            }))
+          : activeQuote.steps,
+        labor: data.labor ?? activeQuote.labor,
+        materialsMode: data.materialsMode ?? activeQuote.materialsMode,
+        materialsValue: data.materialsValue ?? activeQuote.materialsValue,
+        payment: data.payment?.trim() ?? activeQuote.payment,
+        exclusions: data.exclusions?.trim() ?? activeQuote.exclusions,
+        deadline: data.deadline?.trim() ?? activeQuote.deadline,
+        startCondition: data.startCondition?.trim() ?? activeQuote.startCondition,
+        observations: data.observations?.trim() ?? activeQuote.observations,
+        validity: data.validity?.trim() ?? activeQuote.validity,
       }
-      const canShare = typeof navigator !== 'undefined' && navigator.canShare?.(shareData)
-      if (canShare) {
-        await navigator.share(shareData)
-        notify('PDF compartilhado')
-      } else {
-        const text = [
-          `*${store.settings.name || 'MG SERVIÇOS GERAIS'}*`,
-          `Orçamento ${activeQuote.number}`,
-          activeQuote.client.trim() ? `Cliente: ${activeQuote.client.trim()}` : '',
-          activeQuote.serviceType.trim() ? `Serviço: ${activeQuote.serviceType.trim()}` : '',
-          `Valor total: ${brl(quoteTotal(activeQuote))}`,
-        ].filter(Boolean)
-        window.open(`https://wa.me/?text=${encodeURIComponent(text.join('\n'))}`, '_blank')
-        notify('Abrir WhatsApp para compartilhar')
-      }
-    } catch (error) {
-      console.error(error)
-      notify('Não foi possível compartilhar o PDF. Tente novamente.', 'error')
-    } finally {
-      setBusy(false)
-    }
-  }, [activeQuote, busy, store.settings, notify])
+      await generateAndSharePdf(patched)
+    },
+    [activeQuote, generateAndSharePdf],
+  )
 
   const handleCopySummary = useCallback(async () => {
     if (!activeQuote) return
@@ -513,6 +550,7 @@ export default function App() {
         open={aiOpen}
         onClose={() => setAiOpen(false)}
         onApply={handleApplyAi}
+        onSharePdf={handleShareAiPdf}
         context={activeQuote ?? undefined}
       />
 
