@@ -1,10 +1,12 @@
+import type { MaterialsMode } from '../types'
+
 export interface AiQuoteData {
   client?: string
   serviceType?: string
   standards?: string
   steps?: Array<{ title?: string; details?: string }>
   labor?: number
-  materialsMode?: 'cliente' | 'inclusos' | 'a_parte' | 'nao_aplica'
+  materialsMode?: MaterialsMode
   materialsValue?: number
   payment?: string
   exclusions?: string
@@ -39,11 +41,36 @@ Regras:
 - "materialsMode" deve ser um dos: cliente, inclusos, a_parte, nao_aplica.
 - "materialsValue" deve ser um número.
 - "steps" deve conter as etapas com title e details.
-- Se faltar informação, use strings vazias ou valores coerentes, mas nunca retorne campos ausentes.`
- 
-export async function gerarOrcamentoComIa(prompt: string): Promise<AiQuoteData> {
+- Se faltar informação, use strings vazias ou valores coerentes, mas nunca retorne campos ausentes.
+- Siga sempre a estrutura e o tom comerciais usados pelo sistema (orçamentos de construção para MG Serviços Gerais).`
+
+function buildContextText(context?: AiQuoteData): string {
+  if (!context) return ''
+  const lines: string[] = []
+  if (context.client?.trim()) lines.push(`Cliente: ${context.client.trim()}`)
+  if (context.serviceType?.trim()) lines.push(`Tipo de serviço: ${context.serviceType.trim()}`)
+  if (context.standards?.trim()) lines.push(`Referência técnica: ${context.standards.trim()}`)
+  if (context.steps?.length) {
+    lines.push(
+      'Etapas já registradas no sistema:\n' +
+        context.steps
+          .map((step) => `- ${step.title?.trim() || 'Etapa'}: ${step.details?.trim() || ''}`)
+          .join('\n'),
+    )
+  }
+  if (context.labor) lines.push(`Valor de mão de obra já registrado: R$ ${context.labor.toLocaleString('pt-BR')}`)
+  if (context.materialsMode) lines.push(`Modo de materiais: ${context.materialsMode}`)
+  if (context.materialsValue)
+    lines.push(`Valor de materiais já registrado: R$ ${context.materialsValue.toLocaleString('pt-BR')}`)
+  if (context.deadline?.trim()) lines.push(`Prazo: ${context.deadline.trim()}`)
+  return lines.join('\n')
+}
+
+export async function gerarOrcamentoComIa(prompt: string, context?: AiQuoteData): Promise<AiQuoteData> {
   const apiKey = import.meta.env.VITE_OPENROUTER_API_KEY ?? ''
   const model = import.meta.env.VITE_OPENROUTER_MODEL ?? 'openai/gpt-4o-mini'
+
+  const contextText = buildContextText(context)
 
   const response = await fetch('https://openrouter.ai/api/v1/chat/completions', {
     method: 'POST',
@@ -58,7 +85,10 @@ export async function gerarOrcamentoComIa(prompt: string): Promise<AiQuoteData> 
       temperature: 0.2,
       messages: [
         { role: 'system', content: SYSTEM_PROMPT },
-        { role: 'user', content: prompt },
+        {
+          role: 'user',
+          content: [contextText, prompt].filter(Boolean).join('\n\n'),
+        },
       ],
     }),
   })

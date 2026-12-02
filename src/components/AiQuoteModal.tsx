@@ -8,9 +8,10 @@ interface AiQuoteModalProps {
   open: boolean
   onClose: () => void
   onApply: (data: AiQuoteData) => void
+  context?: AiQuoteData
 }
 
-export function AiQuoteModal({ open, onClose, onApply }: AiQuoteModalProps) {
+export function AiQuoteModal({ open, onClose, onApply, context }: AiQuoteModalProps) {
   const [prompt, setPrompt] = useState('')
   const [result, setResult] = useState<AiQuoteData | null>(null)
   const [generating, setGenerating] = useState(false)
@@ -30,7 +31,7 @@ export function AiQuoteModal({ open, onClose, onApply }: AiQuoteModalProps) {
     setError(null)
     setResult(null)
     try {
-      const data = await gerarOrcamentoComIa(text)
+      const data = await gerarOrcamentoComIa(text, context ?? undefined)
       setResult(data)
     } catch {
       setError(

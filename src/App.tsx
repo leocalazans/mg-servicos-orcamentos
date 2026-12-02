@@ -469,7 +469,12 @@ export default function App() {
         }}
       />
 
-      <AiQuoteModal open={aiOpen} onClose={() => setAiOpen(false)} onApply={handleApplyAi} />
+      <AiQuoteModal
+        open={aiOpen}
+        onClose={() => setAiOpen(false)}
+        onApply={handleApplyAi}
+        context={activeQuote ?? undefined}
+      />
 
       <SettingsModal
         open={settingsOpen}
