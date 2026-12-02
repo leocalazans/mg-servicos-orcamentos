@@ -35,7 +35,7 @@ export function AiQuoteModal({ open, onClose, onApply, context }: AiQuoteModalPr
       setResult(data)
     } catch {
       setError(
-        'Não foi possível gerar o orçamento agora. Verifique a chave da OpenRouter (VITE_OPENROUTER_API_KEY) e tente novamente.',
+        'Não foi possível gerar o orçamento agora. Verifique a chave da OpenRouter (OPENROUTER_API_KEY) e tente novamente.',
       )
     } finally {
       setGenerating(false)

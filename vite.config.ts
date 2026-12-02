@@ -61,5 +61,6 @@ export default defineConfig(({ mode }) => {
 
   return {
     plugins: [react(), tailwindcss(), basicAuthPlugin(env)],
+    envPrefix: ['VITE_', 'OPENROUTER_'],
   }
 })

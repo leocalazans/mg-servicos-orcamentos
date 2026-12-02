@@ -67,8 +67,8 @@ function buildContextText(context?: AiQuoteData): string {
 }
 
 export async function gerarOrcamentoComIa(prompt: string, context?: AiQuoteData): Promise<AiQuoteData> {
-  const apiKey = import.meta.env.VITE_OPENROUTER_API_KEY ?? ''
-  const model = import.meta.env.VITE_OPENROUTER_MODEL ?? 'openai/gpt-4o-mini'
+  const apiKey = import.meta.env.OPENROUTER_API_KEY ?? ''
+  const model = import.meta.env.OPENROUTER_MODEL ?? 'openai/gpt-4o-mini'
 
   const contextText = buildContextText(context)
 

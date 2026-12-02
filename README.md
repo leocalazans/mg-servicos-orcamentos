@@ -45,7 +45,7 @@ A calculadora salva automaticamente no `localStorage` (`mg-servicos.calculadora.
 
 Acesse pelo menu **Mais ações → Gerar orçamento com IA**. Escreva um prompt descrevendo o orçamento (cliente, serviço, etapas, valores, materiais, prazo) e o assistente gera um orçamento no formato interno do sistema. Quando há um orçamento ativo aberto, o contexto dele (cliente, etapas, valores, prazo) é enviado ao modelo para gerar com o mesmo estilo e as mesmas informações já cadastradas. Revise o resultado e clique em **Aplicar no orçamento** para atualizar o orçamento ativo.
 
-A integração usa a OpenRouter (`VITE_OPENROUTER_API_KEY` e `VITE_OPENROUTER_MODEL`, padrão `openai/gpt-4o-mini`). No Vercel, configure as mesmas variáveis em **Settings → Environment Variables**.
+A integração usa a OpenRouter (`OPENROUTER_API_KEY` e `OPENROUTER_MODEL`, padrão `openai/gpt-4o-mini`). No Vercel, configure as mesmas variáveis em **Settings → Environment Variables**.
 
 ## Persistência e backend
 
