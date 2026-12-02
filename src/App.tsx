@@ -423,8 +423,15 @@ export default function App() {
             labor: value,
             materialsMode: calc.margin > 0 ? 'inclusos' : activeQuote.materialsMode,
             materialsValue: calc.margin > 0 ? 0 : activeQuote.materialsValue,
+            steps: calc.lines
+              .filter((line) => line.m2 > 0)
+              .map((line) => ({
+                id: uid(),
+                title: line.label,
+                details: `${line.m2} m² — ${brl(line.unitValue)}/m²`,
+              })),
           })
-          notify('Valores aplicados ao orçamento')
+          notify('Valores e serviços aplicados ao orçamento')
         }}
       />
 
