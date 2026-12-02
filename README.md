@@ -11,6 +11,9 @@ O sistema roda 100% no navegador: não precisa de servidor, banco de dados nem l
 - Valores de mão de obra, materiais (inclusos, por conta do cliente, à parte ou não se aplica) e total calculado automaticamente.
 - Condições de pagamento, itens não inclusos, prazo de execução, observações gerais e validade.
 - Modelos prontos para Elétrica, Hidráulica, Pintura, Reforma/Alvenaria e Serviços Gerais.
+- Calculadora de serviços por metro quadrado (porcelanato, conjunto, reboco, remoção de reboco/contrapiso, pintura, massa corrida, forra de drywall, laje, baldrame/alvenaria, textura) com preço base e ajuste regional por cidade.
+- Salvamento automático da calculadora (localStorage e Supabase) e integração “Aplicar no orçamento”.
+- Geração de orçamento com IA via OpenRouter a partir de um prompt (retorna o JSON nos moldes do sistema; você revisa antes de aplicar).
 - Pré-visualização em tempo real, fiel ao PDF final.
 - Geração de PDF A4 vetorial no navegador (download direto), com logo, rodapé e quebra de páginas automática.
 - Impressão da prévia direto do navegador.
@@ -29,6 +32,20 @@ O sistema roda 100% no navegador: não precisa de servidor, banco de dados nem l
 7. Em **Dados da empresa**, edite nome, responsável, telefone, e-mail e slogan, além de exportar/restaurar o backup.
 
 > Os dados ficam apenas neste navegador. Limpar os dados do site ou trocar de navegador/dispositivo apaga os orçamentos. Exporte o backup com frequência.
+
+## Calculadora de serviços e geração com IA
+
+### Calculadora de serviços
+
+Acesse pelo menu **Mais ações → Calculadora de serviços**. O modal permite informar a cidade/ região, os metros quadrados por serviço e a opção de cotação com altura (contra piso) ou material por conta da empresa. O cálculo considera preço base por m² + ajuste regional (SP, RJ, BH, DF, Salvador, Curitiba) e a margem de serviço.
+
+A calculadora salva automaticamente no `localStorage` (`mg-servicos.calculadora.v1`) e no Supabase (`public.calculadora_servicos`). Com **Aplicar no orçamento**, o valor calculado é transferido para o orçamento ativo, criando as etapas derivadas dos serviços com m² informados.
+
+### Geração com IA
+
+Acesse pelo menu **Mais ações → Gerar orçamento com IA**. Escreva um prompt descrevendo o orçamento (cliente, serviço, etapas, valores, materiais, prazo) e o assistente gera um orçamento no formato interno do sistema. Revise o resultado e clique em **Aplicar no orçamento** para atualizar o orçamento ativo.
+
+A integração usa a OpenRouter (`VITE_OPENROUTER_API_KEY` e `VITE_OPENROUTER_MODEL`, padrão `openai/gpt-4o-mini`). No Vercel, configure as mesmas variáveis em **Settings → Environment Variables**.
 
 ## Persistência e backend
 
