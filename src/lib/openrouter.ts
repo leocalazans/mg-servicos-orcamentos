@@ -66,7 +66,7 @@ async function createCompletion(
     body: JSON.stringify({
       model,
       temperature: 0.2,
-      max_tokens: 1024,
+      max_tokens: 4096,
       messages,
     }),
   })

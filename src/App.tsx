@@ -14,6 +14,9 @@ import { TemplatesModal } from './components/TemplatesModal'
 import { ServicesCalculator } from './components/ServicesCalculator'
 import { AiQuoteModal } from './components/AiQuoteModal'
 import { Modal } from './components/Modal'
+import { LandingPage } from './components/LandingPage'
+import { LoginPage } from './components/LoginPage'
+import { supabase } from './lib/supabase'
 import { Toast, type ToastMessage } from './components/Toast'
 import { Paper } from './components/Paper'
 import logo from './assets/logo_mg.png'
@@ -29,6 +32,32 @@ export default function App() {
   const [aiOpen, setAiOpen] = useState(false)
   const [deleteOpen, setDeleteOpen] = useState(false)
   const [mobileView, setMobileView] = useState<'edit' | 'preview'>('edit')
+  const [stage, setStage] = useState<'landing' | 'auth' | 'app'>('landing')
+  const [authed, setAuthed] = useState(false)
+
+  useEffect(() => {
+    let active = true
+
+    supabase.auth.getSession().then(({ data }) => {
+      if (!active) return
+      if (data.session) {
+        setAuthed(true)
+        setStage('app')
+      }
+    })
+
+    const {
+      data: { subscription },
+    } = supabase.auth.onAuthStateChange((_event, session) => {
+      setAuthed(Boolean(session))
+      if (session) setStage('app')
+    })
+
+    return () => {
+      active = false
+      subscription.unsubscribe()
+    }
+  }, [])
   const [saving, setSaving] = useState(false)
   const [savedAt, setSavedAt] = useState<Date | null>(null)
   const [busy, setBusy] = useState(false)
@@ -360,9 +389,19 @@ export default function App() {
     />
   )
 
+  const handleLogout = useCallback(async () => {
+    await supabase.auth.signOut()
+    setAuthed(false)
+    setStage('landing')
+  }, [])
+
   return (
     <>
-      <div className="app-shell flex min-h-svh">
+      {stage === 'landing' && <LandingPage onStart={() => setStage('auth')} />}
+      {stage === 'auth' && <LoginPage onSuccess={() => setStage('app')} />}
+      {stage === 'app' && authed && (
+        <>
+          <div className="app-shell flex min-h-svh">
         <div className="hidden h-svh shrink-0 lg:sticky lg:top-0 lg:block">{sidebar}</div>
 
         {sidebarOpen && (
@@ -608,7 +647,18 @@ export default function App() {
         )}
       </Modal>
 
-      <Toast toast={toast} />
+        <button
+          type="button"
+          onClick={() => void handleLogout()}
+          className="fixed bottom-4 left-4 z-50 btn btn-outline shadow-float"
+          aria-label="Sair"
+        >
+          Sair
+        </button>
+
+        <Toast toast={toast} />
+        </>
+      )}
     </>
   )
 }
