@@ -103,7 +103,11 @@ export function ServicesCalculator({
       total: result.total,
     }
 
-    void salvarCalculadoraServico(payload)
+    // Autosave best-effort: se o usuário estiver sem sessão ou a rede falhar,
+    // não deve quebrar o cálculo local.
+    void salvarCalculadoraServico(payload).catch((error: unknown) => {
+      console.warn('Não foi possível salvar a calculadora no Supabase:', error)
+    })
   }, [city, m2, height, materialsOnUs, result])
 
   const updateM2 = (key: ServiceKey, value: number) => {
