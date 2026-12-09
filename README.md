@@ -2,7 +2,7 @@
 
 Painel web para montar, salvar e gerar os orçamentos da **MG Serviços Gerais** em PDF, seguindo o layout do modelo institucional da empresa.
 
-O sistema roda 100% no navegador: não precisa de servidor, banco de dados nem login. Os orçamentos ficam salvos no `localStorage` do navegador e podem ser exportados/importados como backup em JSON.
+O sistema roda no navegador: os cálculos, a prévia e o PDF são gerados no cliente, e os orçamentos ficam salvos no `localStorage` (com backup em JSON). O acesso é protegido por login do Supabase Auth.
 
 ## Funcionalidades
 
@@ -60,27 +60,24 @@ Isso significa que:
 
 Para ter os orçamentos disponíveis em qualquer dispositivo e com login real, é necessário um backend com banco de dados (por exemplo, Supabase ou Vercel Postgres). O código atual foi organizado para permitir essa evolução.
 
-## Autenticação básica
+## Autenticação (Supabase Auth)
 
-A proteção de acesso é feita com **HTTP Basic Auth** na borda da Vercel (`middleware.ts`), sem banco de dados e sem backend tradicional.
+O login é feito pelo **Supabase Auth** (`supabase.auth.signInWithPassword` / `signUp`), com sessão persistida no navegador e renovação automática do token.
 
-1. Defina as variáveis de ambiente na Vercel, em **Settings → Environment Variables** (Production e Preview):
-   - `BASIC_AUTH_USER`
-   - `BASIC_AUTH_PASSWORD`
-2. Faça o redeploy. O navegador exibirá a janela nativa de usuário e senha.
-3. Sem essas variáveis o site responde **503** de propósito, para não ficar aberto por engano.
+- Tela de login/cadastro: `src/components/LoginPage.tsx`.
+- Verificação da sessão e logout: `src/App.tsx` (`getSession`, `onAuthStateChange`, `signOut`).
+- Cliente: `src/lib/supabase.ts`.
 
-Para testar a proteção no computador:
+Configuração opcional (há valores padrão embutidos no código):
 
-```bash
-copy .env.example .env.local
-# edite o usuário e a senha em .env.local
-npm run dev
-```
+1. Em **Settings → Environment Variables** da Vercel (Production e Preview), cadastre:
+   - `VITE_SUPABASE_URL`
+   - `VITE_SUPABASE_PUBLISHABLE_KEY`
+2. Faça o redeploy.
 
-O `vite.config.ts` aplica a mesma verificação no servidor de desenvolvimento e no `npm run preview`. O arquivo `.env.local` não é versionado.
+Para testar no computador, copie `.env.example` para `.env.local` e preencha as variáveis. O `.env.local` não é versionado.
 
-> A autenticação básica protege o **acesso à ferramenta**. Como os orçamentos ficam no navegador, ela não protege nem sincroniza os dados entre dispositivos. Para isso, é necessário o backend com banco de dados mencionado acima.
+> A versão anterior usava **HTTP Basic Auth** (janela nativa do navegador) via `middleware.ts` na Vercel. Isso foi removido: o único login agora é o do Supabase. Se o navegador ainda pedir a senha antiga, apague as variáveis `BASIC_AUTH_USER` / `BASIC_AUTH_PASSWORD` no painel da Vercel e faça um novo deploy.
 
 ## Desenvolvimento
 
@@ -104,7 +101,7 @@ npm run lint     # oxlint
    - **Framework Preset:** Vite
    - **Build Command:** `npm run build`
    - **Output Directory:** `dist`
-4. Em **Settings → Environment Variables**, cadastre `BASIC_AUTH_USER` e `BASIC_AUTH_PASSWORD` (Production e Preview).
+4. Em **Settings → Environment Variables**, cadastre `VITE_SUPABASE_URL` e `VITE_SUPABASE_PUBLISHABLE_KEY` (Production e Preview).
 5. Clique em **Deploy**. Cada `push` na branch principal gera um novo deploy.
 
 > O `vercel.json` já fixa o framework, o comando de build e a pasta de saída.
@@ -118,14 +115,13 @@ vercel          # deploy de preview
 vercel --prod   # deploy de produção
 ```
 
-Como o app é uma página única e não usa rotas no servidor, não é necessária configuração extra de rewrite. O `middleware.ts` é detectado automaticamente pela Vercel e aplica a autenticação básica.
+Como o app é uma página única e não usa rotas no servidor, não é necessária configuração extra de rewrite.
 
 ## Estrutura do projeto
 
 ```
-middleware.ts              autenticação básica na borda da Vercel
-vite.config.ts             plugins, Tailwind e autenticação no dev/preview
-.env.example               modelo das variáveis de autenticação
+vite.config.ts             plugins e Tailwind
+.env.example               modelo das variáveis (Supabase e OpenRouter)
 src/
   App.tsx                  estado global, autosave, navegação e ações
   components/

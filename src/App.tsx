@@ -51,6 +51,7 @@ export default function App() {
     } = supabase.auth.onAuthStateChange((_event, session) => {
       setAuthed(Boolean(session))
       if (session) setStage('app')
+      else setStage((current) => (current === 'app' ? 'auth' : current))
     })
 
     return () => {
@@ -398,7 +399,14 @@ export default function App() {
   return (
     <>
       {stage === 'landing' && <LandingPage onStart={() => setStage('auth')} />}
-      {stage === 'auth' && <LoginPage onSuccess={() => setStage('app')} />}
+      {stage === 'auth' && (
+        <LoginPage
+          onSuccess={() => {
+            setAuthed(true)
+            setStage('app')
+          }}
+        />
+      )}
       {stage === 'app' && authed && (
         <>
           <div className="app-shell flex min-h-svh">
