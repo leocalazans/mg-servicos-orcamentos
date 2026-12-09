@@ -20,6 +20,7 @@ O sistema roda no navegador: os cálculos, a prévia e o PDF são gerados no cli
 - Lista lateral com busca, status (rascunho, enviado, aprovado, recusado), duplicação e exclusão.
 - Salvamento automático, atalho `Ctrl+S` / `Cmd+S` e backup/restauração em JSON.
 - Interface responsiva (desktop e celular), em português do Brasil.
+- Landing page institucional com apresentação dos serviços, diferenciais, galeria de obras, passo a passo do atendimento e contato.
 
 ## Como usar
 
@@ -78,6 +79,10 @@ Configuração opcional (há valores padrão embutidos no código):
 Para testar no computador, copie `.env.example` para `.env.local` e preencha as variáveis. O `.env.local` não é versionado.
 
 > A versão anterior usava **HTTP Basic Auth** (janela nativa do navegador) via `middleware.ts` na Vercel. Isso foi removido: o único login agora é o do Supabase. Se o navegador ainda pedir a senha antiga, apague as variáveis `BASIC_AUTH_USER` / `BASIC_AUTH_PASSWORD` no painel da Vercel e faça um novo deploy.
+
+## Galeria da landing page
+
+As fotos ficam em `public/galeria/` com os nomes `obra-01.jpg` … `obra-06.jpg` (veja o `LEIA-ME.txt` da pasta). Os títulos, categorias e cidades de cada obra ficam em `src/lib/gallery.ts` — para incluir mais fotos, basta adicionar itens nesse arquivo. Enquanto o arquivo da foto não existir, o card mostra um marcador "Foto em breve" no lugar, sem quebrar a página.
 
 ## Desenvolvimento
 

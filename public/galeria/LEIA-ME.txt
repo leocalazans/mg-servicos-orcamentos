@@ -1,0 +1,19 @@
+Pasta da galeria da landing page.
+
+Coloque aqui as fotos das obras com estes nomes:
+
+  obra-01.jpg   Quadro de distribuição (Elétrica)
+  obra-02.jpg   Rede hidráulica (Hidráulica)
+  obra-03.jpg   Fachada revitalizada (Pintura)
+  obra-04.jpg   Pintura interna (Pintura)
+  obra-05.jpg   Reforma de banheiro (Reforma)
+  obra-06.jpg   Forro de drywall (Reforma)
+
+Também aceita .png e .webp — nesse caso, ajuste o `src` em
+src/lib/gallery.ts.
+
+Recomendações:
+- Proporção 4:3 (ex.: 1200 x 900 px), até ~300 KB por foto.
+- Enquanto o arquivo não existir, o card mostra um marcador no lugar
+  (não quebra a página).
+- Para adicionar mais obras, basta incluir novos itens em src/lib/gallery.ts.
